@@ -1,4 +1,4 @@
-/* MIXWITH dashboard: sign-in, the three panels, and the opening animation (corner logo only). */
+/* MIXWITH dashboard: sign-in, the three panels, and the company film (corner logo only). */
 (function () {
   const $ = (id) => document.getElementById(id), root = document.documentElement;
   const DAY = 864e5, calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -120,8 +120,8 @@
     if (!b || b.classList.contains('scroll')) return;
     $('tip').hidden = true;
     if (b.dataset.ev) open(+b.dataset.ev);
-    else if (b.dataset.type) { type = b.dataset.type; $('app').classList.remove('rise'); draw(); $('types').querySelector(`[data-type=${type}]`).focus({ preventScroll: true }); }
-    else if (b.dataset.year) { year += +b.dataset.year; $('app').classList.remove('rise'); drawYear(); }
+    else if (b.dataset.type) { type = b.dataset.type; draw(); $('types').querySelector(`[data-type=${type}]`).focus({ preventScroll: true }); }
+    else if (b.dataset.year) { year += +b.dataset.year; drawYear(); }
   });
   const tip = (ev) => {
     const b = ev.target.closest && ev.target.closest('[data-tip]'), t = $('tip');
@@ -133,35 +133,37 @@
   };
   document.addEventListener('pointerover', tip); document.addEventListener('focusin', tip);
   let rz = 0, lastW = innerWidth; addEventListener('resize', () => { if (innerWidth === lastW) return; lastW = innerWidth; clearTimeout(rz); rz = setTimeout(() => { if (!$('app').hidden) drawYear(); }, 120); });
-  setInterval(() => { if (!$('app').hidden && !MW.intro.playing && gap(today, new Date())) draw(); }, 6e4);
+  setInterval(() => { if (!$('app').hidden && !film && gap(today, new Date())) draw(); }, 6e4);
 
   $('theme').innerHTML = icon('theme');
   $('theme').onclick = () => { const v = root.dataset.theme === 'dark' ? 'light' : 'dark'; root.dataset.theme = v; store(localStorage, 'mw-theme', v); };
 
   /* ---------- sign-in ---------- */
-  $('brand').innerHTML = MW.logo.full(); $('lock').innerHTML = MW.logo.full(); $('loginword').innerHTML = MW.logo.full();
+  $('brand').innerHTML = MW.logo.full(); $('loginword').innerHTML = MW.logo.full();
   $('float').innerHTML = MW.logo.shape('shade') + MW.logo.mark('still');
-  const flat = !MW.intro.init($('fx')); root.classList.toggle('no3d', flat);
-  const dish = $('dish').querySelector('.ticks');
-  dish.innerHTML = ticks(72, 184, 172, () => '');
-  function showLogin() {
-    $('app').hidden = true; $('login').hidden = false; $('login').classList.remove('out'); $('signin').reset();
-    if (!flat && !calm.matches) MW.intro.rest($('float')); else root.classList.add('no3d');
-  }
+  $('dish').querySelector('.ticks').innerHTML = ticks(72, 184, 172, () => '');
+  // the logo leans a little towards the pointer
+  addEventListener('pointermove', (e) => { if ($('login').hidden || calm.matches) return; const f = $('float').style; f.setProperty('--ry', (e.clientX / innerWidth * 2 - 1) * 16 + 'deg'); f.setProperty('--rx', (1 - e.clientY / innerHeight * 2) * 12 + 'deg'); }, { passive: true });
+  function showLogin() { $('app').hidden = true; $('login').hidden = false; $('login').classList.remove('out'); $('signin').reset(); }
   const showBoard = () => { $('login').hidden = true; $('app').hidden = false; draw(); };
 
-  function opening(from, origin) {
-    const app = $('app');
-    if (calm.matches) { showBoard(); app.className = 'app'; return; }
-    $('skip').hidden = false; $('skip').classList.remove('day'); $('skip').focus({ preventScroll: true });
-    MW.intro.play({
-      from, origin, lock: $('lock'), home: () => $('brand').firstChild.getBoundingClientRect(),
-      covered() { showBoard(); scrollTo(0, 0); app.className = 'app pre'; },
-      day() { $('skip').classList.add('day'); },
-      board() { app.className = 'app pre rise'; void app.offsetWidth; $('skip').hidden = true; },
-      done() { app.classList.remove('pre'); setTimeout(() => app.classList.remove('rise'), 2600); }
-    });
+  // corner logo: the company film, full screen, then straight back to the dashboard.
+  // The video is only loaded when someone asks for it, and is dropped again when it closes.
+  let film = null;
+  function endFilm() {
+    const v = film; if (!v) return; film = null; v.pause(); v.classList.add('bye'); $('skip').hidden = true; root.classList.remove('playing');
+    setTimeout(() => { v.remove(); v.removeAttribute('src'); v.load(); }, 420); $('brand').focus({ preventScroll: true });
   }
+  $('brand').onclick = () => {
+    if (film) return; const v = film = document.createElement('video');
+    Object.assign(v, { id: 'film', src: 'media/mixwith.mp4', muted: true, playsInline: true, disablePictureInPicture: true });
+    v.setAttribute('aria-label', 'MIXWITH 소개 영상'); v.onended = endFilm; v.onerror = () => { if (film === v) endFilm(); };
+    document.body.append(v); root.classList.add('playing'); $('skip').hidden = false; $('skip').focus({ preventScroll: true });
+    v.play().catch(() => { if (film === v) endFilm(); });
+  };
+  $('skip').onclick = endFilm;
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') endFilm(); });
+
   $('signin').addEventListener('submit', (e) => {
     e.preventDefault();
     store(sessionStorage, 'mw-user', $('email').value.trim() || 'guest'); $('pass').value = '';   // test build: nothing is checked, the password is never stored
@@ -169,11 +171,8 @@
     const login = $('login');
     $('app').className = 'app'; $('app').hidden = false; draw();
     login.classList.add('out'); scrollTo(0, 0);
-    setTimeout(() => { login.hidden = true; login.classList.remove('out'); MW.intro.hide(); }, calm.matches ? 0 : 200);
+    setTimeout(() => { login.hidden = true; login.classList.remove('out'); }, calm.matches ? 0 : 200);
   });
-  $('skip').onclick = () => MW.intro.skip();
-  addEventListener('keydown', (e) => { if (MW.intro.playing && e.key === 'Escape') MW.intro.skip(); });
-  $('brand').onclick = () => { if (MW.intro.playing) return; const r = $('brand').firstChild.getBoundingClientRect(), k = r.width / 1000; const c = [r.left + 94.3 * k, r.top + 99.9 * k]; opening({ c, s: 100 * k }, c); };
   $('signout').onclick = () => { store(sessionStorage, 'mw-user', null); type = 'all'; year = 0; showLogin(); };
 
   if (store(sessionStorage, 'mw-user')) showBoard(); else showLogin();

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>MIXWITH film preview</title>
+<style>body{margin:0;background:#fff;color:#1b2d70;font:14px system-ui}canvas{display:block;width:100vw;height:auto}input{width:80vw}p{margin:8px}</style></head>
+<body><canvas id="c" width="1920" height="1080"></canvas><p><input id="s" type="range" min="0" max="20" step=".01" value="0"> <span id="o"></span></p>
+<script src="../src/logo.js"></script><script src="film.js"></script>
+<script>
+const W = 1920, H = 1080, FPS = 60, $ = (i) => document.getElementById(i), page = $('c');
+const flat = document.createElement('canvas'); flat.width = W; flat.height = H; const x = flat.getContext('2d');
+// motion blur: every frame is the average of many moments, added up in light rather than in screen values
+const gl = page.getContext('webgl2', { preserveDrawingBuffer: true, antialias: false, alpha: false }); gl.getExtension('EXT_color_buffer_float'); gl.getExtension('EXT_float_blend');
+const VS = '#version 300 es\nout vec2 q;void main(){vec2 p=vec2(gl_VertexID&1,gl_VertexID>>1)*2.;q=p;gl_Position=vec4(p*2.-1.,0,1);}';
+const program = (fs) => { const p = gl.createProgram(); [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, '#version 300 es\nprecision highp float;in vec2 q;out vec4 o;uniform sampler2D t;uniform float g;void main(){' + fs + '}']].forEach(([k, s]) => { const h = gl.createShader(k); gl.shaderSource(h, s); gl.compileShader(h); gl.attachShader(p, h); }); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw gl.getProgramInfoLog(p); return p; };
+const adds = program('o=vec4(pow(texture(t,q).rgb,vec3(2.2))*g,1.);'), shows = program('o=vec4(pow(texture(t,q).rgb,vec3(1./2.2)),1.);');
+const tex = () => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach((k) => gl.texParameteri(gl.TEXTURE_2D, k, gl.NEAREST)); [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach((k) => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE)); return t; };
+const src = tex(), sum = tex(); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, W, H, 0, gl.RGBA, gl.FLOAT, null); const fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, sum, 0);
+gl.viewport(0, 0, W, H); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.blendFunc(gl.ONE, gl.ONE);
+window.show = (t, n = 1) => {
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.useProgram(adds); gl.uniform1f(gl.getUniformLocation(adds, 'g'), 1 / n); gl.bindTexture(gl.TEXTURE_2D, src);
+  for (let i = 0; i < n; i++) { MW.story.draw(x, Math.max(0, t + (n > 1 ? (i / n - .5) * .55 / FPS : 0))); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, flat); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+  gl.disable(gl.BLEND); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.useProgram(shows); gl.bindTexture(gl.TEXTURE_2D, sum); gl.drawArrays(gl.TRIANGLES, 0, 3); $('o').textContent = t.toFixed(2);
+};
+// a contact sheet: many moments in one picture, for checking
+window.sheet = (ts, cols = 4, n = 1) => { let k = $('k'); if (!k) { k = document.createElement('canvas'); k.id = 'k'; document.body.prepend(k); page.style.display = 'none'; } const w = Math.round(1840 / cols), h = Math.round(w * 9 / 16); k.width = w * cols; k.height = h * Math.ceil(ts.length / cols); k.style.cssText = 'width:100vw;height:auto;position:fixed;inset:0;z-index:9;background:#888'; const y = k.getContext('2d');
+  ts.forEach((t, i) => { show(t, n); const l = (i % cols) * w, u = Math.floor(i / cols) * h; y.drawImage(page, l, u, w - 4, h - 4); y.fillStyle = '#000'; y.fillRect(l, u, 46, 20); y.fillStyle = '#fff'; y.font = '14px system-ui'; y.fillText(t.toFixed(2), l + 6, u + 15); }); };
+$('s').oninput = (e) => show(+e.target.value);
+// sends every frame to render.py, which turns them into the video
+window.shoot = async (from = 0, to = MW.story.END * FPS, n = 16) => { const buf = new Uint8Array(W * H * 4); let wait = null; for (let f = from; f < to; f++) { show(f / FPS, n); gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, buf); if (wait) await wait; wait = fetch('/frame?i=' + f, { method: 'POST', body: buf.slice() }); window.at = f; } await wait; await fetch('/done', { method: 'POST' }); window.at = 'done'; };
+show(+(new URLSearchParams(location.search).get('t') || .7));
+</script></body></html>

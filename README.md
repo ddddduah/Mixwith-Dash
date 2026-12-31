@@ -13,7 +13,8 @@ Open `index.html`, or run `python3 -m http.server 4173` here and go to http://lo
 - `src/style.css`: the look of each dashboard part.
 - `src/app.js`: sign-in and the panels.
 - `src/logo.js`: the logo as exact geometry, used by both the flat and the 3D version.
-- `src/intro.js`: the login logo and the full opening (click the corner logo to play it).
+- `media/mixwith.mp4`: the 20-second MIXWITH company film (silent). It loads and plays full screen only when you click the corner logo.
+- `film/`: the source of that film. The dashboard never loads it. To change the film, edit `film/film.js`, then follow the steps at the top of `film/render.py`.
 
 ## Design guide
 

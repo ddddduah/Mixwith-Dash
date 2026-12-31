@@ -50,7 +50,7 @@
     <h3>한글 규칙</h3><p>단어 중간에서 줄이 바뀌지 않게 <code>word-break: keep-all</code>을 씁니다. 숫자가 흔들리지 않게 <code>font-variant-numeric: tabular-nums</code>를 씁니다. 남은 날은 D-8처럼 적습니다.</p>`);
 
   const sh = (k, n, d, i) => `<div class="g-tile${i ? ' in' : ''}" style="box-shadow:var(--${k})"><b>${n}</b><span>${d}</span><code>--${k}</code></div>`;
-  const surf = section('surface', '면과 그림자', '빛은 언제나 왼쪽 위에서 옵니다. 모든 면은 배경과 같은 색이고, 그림자만으로 떠오르거나 눌려 보입니다.', `
+  const surf = section('surface', '면과 그림자', '빛은 언제나 왼쪽 위에서 옵니다. 모든 면은 배경과 같은 색이고, 그림자만으로 떠오르거나 눌려 보입니다. 카드 한쪽에만 색 줄을 넣는 장식은 쓰지 않습니다. 구분이 필요하면 날짜 칸, 점, 굵은 숫자를 씁니다.', `
     <h3>볼록한 면: 누를 수 있거나 내용을 담는 것</h3><div class="g-grid" style="--min:200px">${[['up-xl', '아주 크게', '팝업'], ['up', '크게', '카드'], ['up-m', '보통', '마우스를 올렸을 때'], ['up-s', '작게', '버튼'], ['up-xs', '아주 작게', '아이콘 칸']].map((x) => sh(...x)).join('')}</div>
     <h3>오목한 면: 입력칸, 트랙, 선택된 항목</h3><div class="g-grid" style="--min:200px">${[['dn', '크게', '큰 홈'], ['dn-s', '보통', '입력칸, 트랙'], ['dn-xs', '작게', '진행 막대']].map((x) => sh(...x, 1)).join('')}</div>
     <h3>카드 종류</h3><div class="g-grid" id="cards"></div>
@@ -122,7 +122,7 @@
 
   section('motion', '움직임', '무엇이 바뀌었는지 알려 줄 때만 짧게 씁니다. 화면 전환은 0.18초, 버튼 반응은 0.25초입니다. 기기에서 움직임 줄이기를 켜면 모두 꺼집니다.', `<div class="g-grid" style="--min:300px;margin-top:24px">${[['ease', '기본', '패널, 카드'], ['spring', '살짝 튕김', '버튼, 스위치']].map(([k, n, d]) => `<div><button class="g-ball" type="button" style="--e:var(--${k})" aria-label="${n} 움직임 보기"><i></i></button><p class="g-cap"><b>${n}</b>${d}<code>--${k}</code></p></div>`).join('')}</div>`);
 
-  section('files', '파일 안내', '설치나 빌드가 필요 없습니다. <code>index.html</code>을 열면 바로 보입니다.', `<div class="g-scroll" style="margin-top:20px"><table class="g-table"><tbody>${[['src/events.js', '회사 일정. 일정은 이 파일만 고치면 됩니다'], ['src/tokens.css', '색, 그림자, 글꼴 값'], ['src/style.css', '대시보드 부품의 모양'], ['src/app.js', '로그인과 대시보드 화면'], ['src/logo.js', '로고 도형'], ['src/intro.js', '로그인 로고와 오프닝 영상'], ['design/widgets.js', '위젯 18종'], ['design/core.js', '테마, 아이콘, 도우미 함수'], ['design/board.css', '위젯의 모양'], ['design/mount.js', '위젯을 화면에 올리는 함수'], ['design/data.js', '이 페이지의 예시 데이터']].map(([a, c]) => `<tr><td><code>${a}</code></td><td>${c}</td></tr>`).join('')}</tbody></table></div>
+  section('files', '파일 안내', '설치나 빌드가 필요 없습니다. <code>index.html</code>을 열면 바로 보입니다.', `<div class="g-scroll" style="margin-top:20px"><table class="g-table"><tbody>${[['src/events.js', '회사 일정. 일정은 이 파일만 고치면 됩니다'], ['src/tokens.css', '색, 그림자, 글꼴 값'], ['src/style.css', '대시보드 부품의 모양'], ['src/app.js', '로그인과 대시보드 화면'], ['src/logo.js', '로고 도형'], ['media/mixwith.mp4', '20초 회사 소개 영상. 왼쪽 위 로고를 누를 때만 불러오고, 닫으면 메모리에서 지워집니다'], ['film/', '소개 영상을 만든 원본. 영상을 다시 만들 때만 필요하고 대시보드는 쓰지 않습니다'], ['design/widgets.js', '위젯 18종'], ['design/core.js', '테마, 아이콘, 도우미 함수'], ['design/board.css', '위젯의 모양'], ['design/mount.js', '위젯을 화면에 올리는 함수'], ['design/data.js', '이 페이지의 예시 데이터']].map(([a, c]) => `<tr><td><code>${a}</code></td><td>${c}</td></tr>`).join('')}</tbody></table></div>
     <h3>위젯을 대시보드에 넣는 방법</h3><pre>&lt;div id="box" style="height:276px"&gt;&lt;/div&gt;
 
 &lt;script src="design/data.js"&gt;&lt;/script&gt;   &lt;!-- 실제 데이터로 바꾸세요 --&gt;
