@@ -1,4 +1,4 @@
-/* MIXWITH dashboard: sign-in, the three panels, and the hand-off from the opening animation. */
+/* MIXWITH dashboard: sign-in, the three panels, and the opening animation (corner logo only). */
 (function () {
   const $ = (id) => document.getElementById(id), root = document.documentElement;
   const DAY = 864e5, calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -166,11 +166,10 @@
     e.preventDefault();
     store(sessionStorage, 'mw-user', $('email').value.trim() || 'guest'); $('pass').value = '';   // test build: nothing is checked, the password is never stored
     document.activeElement.blur();
-    const from = MW.intro.markBox($('float')), app = $('app'), login = $('login');
-    if (calm.matches) { MW.intro.stop(); showBoard(); app.className = 'app'; return; }
-    login.classList.add('out'); app.hidden = false; app.className = 'app pre rise quick'; draw(); scrollTo(0, 0);
-    MW.intro.quick({ from, lock: $('lock'), home: () => $('brand').firstChild.getBoundingClientRect(),
-      done() { login.hidden = true; app.classList.remove('pre'); setTimeout(() => app.classList.remove('rise', 'quick'), 1200); } });
+    const login = $('login');
+    $('app').className = 'app'; $('app').hidden = false; draw();
+    login.classList.add('out'); scrollTo(0, 0);
+    setTimeout(() => { login.hidden = true; login.classList.remove('out'); MW.intro.hide(); }, calm.matches ? 0 : 200);
   });
   $('skip').onclick = () => MW.intro.skip();
   addEventListener('keydown', (e) => { if (MW.intro.playing && e.key === 'Escape') MW.intro.skip(); });

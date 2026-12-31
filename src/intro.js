@@ -288,24 +288,8 @@ void main(){
  frame(Math.max(0, (now - t0) / 1000) + shift); if (cur) loop = requestAnimationFrame(go); };
     frame(shift ? .31 : 0); loop = requestAnimationFrame(go);
   }
-  /* The everyday sign-in: the mark goes straight to its corner while the dashboard comes up.
-     Under a second, and the dashboard is usable the whole time. */
-  function quick(o) {
-    stop(); cv.hidden = true;
-    const el = o.lock, letters = [...el.querySelectorAll('g:last-child path')], t0 = performance.now(), D = 700;
-    const k0 = o.from.s / 100, x0 = o.from.c[0] - G.mid[0] * k0, y0 = o.from.c[1] - G.mid[1] * k0;
-    letters.forEach((p) => { p.style.strokeDasharray = '1 1'; });
-    el.hidden = false;
-    const go = (now) => {
-      const t = clamp((now - t0) / D), e = io(t), h = o.home();
-      place(el, mix(x0, h.left, e), mix(y0, h.top, e), mix(k0, h.width / 1000, e));
-      letters.forEach((p, i) => { const q = out(span(t, .35 + i * .025, .72 + i * .025)); p.style.strokeDashoffset = 1 - q; p.style.opacity = q > 0 ? 1 : 0; });
-      if (t < 1) requestAnimationFrame(go); else { o.done(); el.hidden = true; }
-    };
-    go(t0);
-  }
   function finish() { document.documentElement.classList.remove('playing'); const d = cur.done, l = cur.lock.el; stop(); cv.hidden = true; if (gl) gl.clear(gl.COLOR_BUFFER_BIT); d(); l.hidden = true; cur = null; }
 
-  MW.intro = { init, rest, stop, play, quick, T, markBox, skip: () => cur && cur.skip(), get playing() { return !!cur; },
+  MW.intro = { init, rest, stop, hide: () => { stop(); cv.hidden = true; }, play, T, markBox, skip: () => cur && cur.skip(), get playing() { return !!cur; },
     seek: (t) => { if (!cur) return; cur.hold = true; cancelAnimationFrame(loop); frame(t); } };
 })();

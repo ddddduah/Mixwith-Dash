@@ -1,0 +1,20 @@
+/* MIXWITH design tokens: every colour, shadow and curve. Change a value here and both the dashboard
+   and the design guide (design.html) follow. */
+:root,:host{color-scheme:light;
+--font:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;
+--bg:#eceff4;--ink:#161d3a;--mut:#58607a;--acc:#0086cd;--navy:#1b2d70;--btn:#1b2d70;--on:#fff;--wm:#1b2d70;
+--cv1:#f2f4f8;--cv2:#e8ebf1;--shd:rgba(122,133,160,.42);--shl:#fff;--rim:rgba(255,255,255,.85);--line:rgba(88,96,122,.17);--tick:#bcc4d3;
+--launch:#0086cd;--live:#e2603a;--shoot:#3446ad;--team:#b0498f;
+--ease:cubic-bezier(.2,.8,.2,1);--spring:cubic-bezier(.34,1.5,.5,1)}
+:root[data-theme=dark],:host([data-theme=dark]){color-scheme:dark;
+--bg:#191d2b;--ink:#eceff8;--mut:#a3abc4;--acc:#22a0e6;--btn:#22a0e6;--on:#07121f;--wm:#fff;
+--cv1:#20253a;--cv2:#1a1e2d;--shd:rgba(0,0,0,.5);--shl:rgba(255,255,255,.045);--rim:rgba(255,255,255,.07);--line:rgba(163,171,196,.18);--tick:#3d4560;
+--launch:#22a0e6;--live:#e8693f;--shoot:#5a5fd8;--team:#c65fa6}
+:root,:host{--convex:linear-gradient(145deg,var(--cv1),var(--cv2));--concave:linear-gradient(145deg,var(--cv2),var(--cv1));
+--up:9px 9px 22px var(--shd),-9px -9px 22px var(--shl),inset 1px 1px 1px var(--rim);
+--up-m:6px 6px 15px var(--shd),-6px -6px 15px var(--shl),inset 1px 1px 1px var(--rim);
+--up-s:4px 4px 10px var(--shd),-4px -4px 10px var(--shl),inset 1px 1px 0 var(--rim);
+--up-xs:2px 2px 6px var(--shd),-2px -2px 6px var(--shl),inset 1px 1px 0 var(--rim);
+--dn:inset 5px 5px 12px var(--shd),inset -5px -5px 12px var(--shl);
+--dn-s:inset 3px 3px 7px var(--shd),inset -3px -3px 7px var(--shl);
+--dn-xs:inset 2px 2px 4px var(--shd),inset -2px -2px 4px var(--shl)}
